@@ -31,6 +31,11 @@ class StudentHomeState extends State<StudentHome> {
   @override
   Widget build(BuildContext context) {
     final qty = context.select<CartProvider, int>((c) => c.totalQty);
+    Widget cartIcon(IconData icon) => Badge(
+      isLabelVisible: qty > 0,
+      label: Text(qty > 99 ? '99+' : '$qty'),
+      child: Icon(icon),
+    );
     return Scaffold(
       // IndexedStack keeps each tab's scroll, search and form state.
       body: IndexedStack(
@@ -52,16 +57,8 @@ class StudentHomeState extends State<StudentHome> {
             label: 'Orders',
           ),
           NavigationDestination(
-            icon: Badge(
-              isLabelVisible: qty > 0,
-              label: Text(qty > 99 ? '99+' : '$qty'),
-              child: const Icon(Icons.shopping_bag_outlined),
-            ),
-            selectedIcon: Badge(
-              isLabelVisible: qty > 0,
-              label: Text(qty > 99 ? '99+' : '$qty'),
-              child: const Icon(Icons.shopping_bag),
-            ),
+            icon: cartIcon(Icons.shopping_bag_outlined),
+            selectedIcon: cartIcon(Icons.shopping_bag),
             label: 'Cart',
           ),
         ],

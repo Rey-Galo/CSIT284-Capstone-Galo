@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../widgets/loading_button.dart';
 
 import '../../models/cart_item.dart';
 import '../../models/food_item.dart';
@@ -358,22 +359,10 @@ class _CartScreenState extends State<CartScreen> {
                     AppSpacing.lg,
                     AppSpacing.md,
                   ),
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                    ),
-                    onPressed: _submitting ? null : _submit,
-                    child: AnimatedSwitcher(
-                      duration: motionDuration(context, AppDurations.fast),
-                      child: _submitting
-                          ? const SizedBox.square(
-                              dimension: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                              ),
-                            )
-                          : const Text('Place Order'),
-                    ),
+                  child: LoadingButton(
+                    label: 'Place Order',
+                    loading: _submitting,
+                    onPressed: _submit,
                   ),
                 ),
               ),

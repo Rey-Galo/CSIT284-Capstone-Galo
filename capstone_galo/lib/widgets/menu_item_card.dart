@@ -9,6 +9,9 @@ import '../utils/format.dart';
 import 'motion.dart';
 import 'qty_stepper.dart';
 
+/// Hero tag for a dish photo (menu card to details page).
+String foodHeroTag(String itemId) => 'food-$itemId';
+
 /// Icon for a menu category, used for category tiles and photo placeholders.
 IconData categoryIcon(String? category) {
   final c = category?.toLowerCase() ?? '';
@@ -255,7 +258,7 @@ class MenuItemCard extends StatelessWidget {
                   Expanded(
                     child: Center(
                       child: Hero(
-                        tag: 'food-${item.id}',
+                        tag: foodHeroTag(item.id),
                         child: FoodThumbnail(
                           item.imageUrl,
                           size: 84,

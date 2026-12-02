@@ -274,9 +274,7 @@ void main() {
     expect(order['studentId'], 'ABC-1');
   });
 
-  testWidgets('checkout meets tap target and label guidelines', (
-    tester,
-  ) async {
+  testWidgets('checkout meets tap target and label guidelines', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(CanteenApp(firestore: db, student: student));
     await tester.pumpAndSettle();

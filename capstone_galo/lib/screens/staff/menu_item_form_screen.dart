@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../widgets/loading_button.dart';
 
 import '../../models/food_item.dart';
 import '../../services/menu_service.dart';
@@ -308,17 +309,10 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
                 }),
               ),
               const SizedBox(height: 16),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
-                onPressed: _saving ? null : _save,
-                child: _saving
-                    ? const SizedBox.square(
-                        dimension: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    : Text(_isEdit ? 'Save changes' : 'Add to menu'),
+              LoadingButton(
+                label: _isEdit ? 'Save changes' : 'Add to menu',
+                loading: _saving,
+                onPressed: _save,
               ),
             ],
           ),

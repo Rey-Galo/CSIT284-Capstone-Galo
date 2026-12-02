@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../widgets/loading_button.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -137,20 +138,10 @@ class _StaffPinScreenState extends State<StaffPinScreen>
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  onPressed: _checking ? null : _submit,
-                  child: AnimatedSwitcher(
-                    duration: motionDuration(context, AppDurations.fast),
-                    child: _checking
-                        ? const SizedBox.square(
-                            dimension: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2.5),
-                          )
-                        : const Text('Enter'),
-                  ),
+                LoadingButton(
+                  label: 'Enter',
+                  loading: _checking,
+                  onPressed: _submit,
                 ),
               ],
             ),

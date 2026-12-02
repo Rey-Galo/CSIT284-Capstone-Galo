@@ -27,7 +27,7 @@ class FoodDetailsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
             child: Center(
               child: Hero(
-                tag: 'food-${item.id}',
+                tag: foodHeroTag(item.id),
                 child: FoodThumbnail(
                   item.imageUrl,
                   size: 220,

@@ -1,3 +1,4 @@
+import 'package:capstone_galo/models/cart_item.dart';
 import 'package:capstone_galo/models/food_item.dart';
 import 'package:capstone_galo/state/cart_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,5 +89,15 @@ void main() {
       cart.add(adobo);
     }
     expect(cart.qtyOf('a'), CartProvider.maxQty);
+  });
+
+  test('restore puts a removed cart line back with its quantity', () {
+    cart
+      ..add(adobo)
+      ..add(adobo);
+    final line = CartItem(item: adobo, qty: cart.qtyOf('a'));
+    cart.remove('a');
+    cart.restore(line);
+    expect(cart.qtyOf('a'), 2);
   });
 }
