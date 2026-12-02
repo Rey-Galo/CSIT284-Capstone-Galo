@@ -116,10 +116,18 @@ class OrderService {
     timestampField: 'closedAt',
   );
 
-  /// Student: cancel an order that the canteen hasn't finished yet.
+  /// Student or staff: cancel an order the canteen hasn't finished yet.
   Future<void> cancelOrder(String id) => _changeStatus(
     id,
     from: OrderStatus.pending,
+    to: OrderStatus.cancelled,
+    timestampField: 'closedAt',
+  );
+
+  /// Staff: a ready order nobody came for. Stored as cancelled.
+  Future<void> markNoShow(String id) => _changeStatus(
+    id,
+    from: OrderStatus.ready,
     to: OrderStatus.cancelled,
     timestampField: 'closedAt',
   );

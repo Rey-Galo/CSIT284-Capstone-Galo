@@ -137,7 +137,11 @@ class _SkeletonListState extends State<SkeletonList>
       label: 'Loading',
       child: FadeTransition(
         opacity: _c,
-        child: Column(
+        // A list, not a Column, so short screens clip instead of overflowing.
+        // shrinkWrap: it also sits in a SliverToBoxAdapter (unbounded height).
+        child: ListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           children: [
             for (var i = 0; i < widget.count; i++)
               Container(

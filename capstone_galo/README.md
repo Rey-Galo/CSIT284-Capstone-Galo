@@ -19,7 +19,8 @@ Capstone project X5. Students browse the canteen menu, add items to a cart, and 
 - My Orders: past orders for the saved student ID
 
 **Staff (tap the avatar to open the drawer → Staff Mode, or long-press "School Canteen" in the menu header, then the PIN)**
-- Live order queue with Pending and Ready tabs, a **Mark Ready** button, and **Picked up** to clear collected orders
+- Live order queue with Pending and Ready tabs (with counts and how long each order has waited), a **Mark Ready** button, and **Picked up** to clear collected orders
+- Cancel a pending order, or mark a ready order nobody collected as a **no-show** (both show as Cancelled to the student)
 - Menu management: add, edit or delete items and toggle sold-out; "Load sample menu" on an empty menu
 
 ## Demo mode (fallback)

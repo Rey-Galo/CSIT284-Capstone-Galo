@@ -29,4 +29,14 @@ class StudentProvider extends ChangeNotifier {
     await prefs.setString(_idKey, studentId);
     await prefs.setString(_nameKey, studentName);
   }
+
+  /// Forgets the saved student ("Not you?"), e.g. on a shared phone.
+  Future<void> clear() async {
+    _studentId = null;
+    _studentName = null;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_idKey);
+    await prefs.remove(_nameKey);
+  }
 }

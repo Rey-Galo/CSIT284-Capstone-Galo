@@ -4,6 +4,7 @@ import 'package:capstone_galo/screens/staff/menu_item_form_screen.dart';
 import 'package:capstone_galo/services/config_service.dart';
 import 'package:capstone_galo/services/menu_service.dart';
 import 'package:capstone_galo/services/order_service.dart';
+import 'package:capstone_galo/utils/format.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -195,6 +196,26 @@ void main() {
       expect((await service.watchOrder(id).first)!.status, OrderStatus.ready);
     });
 
+    test('markNoShow cancels a ready order but not a pending one', () async {
+      final service = OrderService(db);
+      final id = await service.placeOrder(
+        studentId: 'S1',
+        studentName: 'Ana',
+        lines: lines,
+      );
+      await expectLater(service.markNoShow(id), throwsStateError);
+
+      await service.markReady(id);
+      await waitForStatus(service, id, OrderStatus.ready);
+      await service.markNoShow(id);
+      final order = await waitForStatus(service, id, OrderStatus.cancelled);
+      expect(order.closedAt, isNotNull);
+      expect(
+        await service.watchOrdersByStatus(OrderStatus.ready).first,
+        isEmpty,
+      );
+    });
+
     test('watchStudentOrders only returns that student\'s orders', () async {
       final service = OrderService(db);
       await service.placeOrder(
@@ -299,6 +320,23 @@ void main() {
     ]) {
       expect(validatePrice(bad), isNotNull, reason: bad);
     }
+  });
+
+  test('matchCategory reuses the existing spelling', () {
+    const known = ['Drinks', 'Meals'];
+    expect(matchCategory(' meals ', known), 'Meals');
+    expect(matchCategory('Desserts', known), 'Desserts');
+  });
+
+  test('formatAgo', () {
+    final now = DateTime(2026, 1, 1, 12);
+    String ago(int minutes) =>
+        formatAgo(now.subtract(Duration(minutes: minutes)), now: now);
+    expect(formatAgo(null), 'just now');
+    expect(ago(0), 'just now');
+    expect(ago(5), '5 min ago');
+    expect(ago(60), '1 h ago');
+    expect(ago(65), '1 h 5 min ago');
   });
 
   group('ConfigService', () {

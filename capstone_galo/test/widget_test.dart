@@ -144,6 +144,34 @@ void main() {
     expect(find.textContaining('ready for pickup'), findsOneWidget);
   });
 
+  testWidgets('"Not you?" forgets the saved student', (tester) async {
+    await student.save('2021-00123', 'Juan Dela Cruz');
+    await tester.pumpWidget(CanteenApp(firestore: db, student: student));
+    await tester.pumpAndSettle();
+    expect(find.text('Student 2021-00123'), findsOneWidget);
+
+    await tester.tap(find.byType(CircleAvatar)); // opens the drawer
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Switch student'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not 2021-00123?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Switch student'));
+    await tester.pumpAndSettle();
+
+    expect(student.hasStudent, isFalse);
+    expect(find.text('Student'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('student_id'), isNull);
+
+    // The checkout form no longer shows the old student.
+    await tester.tap(find.byTooltip('Add to cart'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 item selected'));
+    await tester.pumpAndSettle();
+    expect(find.text('2021-00123'), findsNothing);
+    expect(find.text('Juan Dela Cruz'), findsNothing);
+  });
+
   Future<void> fillCartAndPlace(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Add to cart'));
     await tester.pumpAndSettle();

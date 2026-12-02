@@ -10,6 +10,16 @@ const maxPrice = 10000;
 // Plain pesos with up to 2 decimals (rejects NaN, Infinity and 1e9).
 final _priceFormat = RegExp(r'^\d+(\.\d{1,2})?$');
 
+/// The existing spelling of [typed] if it matches a known category ignoring
+/// case ("meals" → "Meals"), so typos don't split one category into two.
+String matchCategory(String typed, Iterable<String> known) {
+  final t = typed.trim();
+  return known.firstWhere(
+    (c) => c.toLowerCase() == t.toLowerCase(),
+    orElse: () => t,
+  );
+}
+
 /// Form validator for a menu price in pesos.
 String? validatePrice(String? value) {
   final text = value?.trim() ?? '';
@@ -42,16 +52,38 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
   late final _description = TextEditingController(
     text: widget.item?.description,
   );
+  final _categoryFocus = FocusNode();
   late bool _available = widget.item?.available ?? true;
   bool _saving = false;
 
+  /// Categories already on the menu, suggested while typing.
+  List<String> _categories = const [];
+
   bool get _isEdit => widget.item != null;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<MenuService>().watchMenu().first.then(
+      (items) {
+        if (!mounted) return;
+        setState(
+          () =>
+              _categories = {for (final i in items) i.category}.toList()
+                ..sort(),
+        );
+      },
+      // Suggestions are optional; the field still works without them.
+      onError: (Object e) => debugPrint('No category suggestions: $e'),
+    );
+  }
 
   @override
   void dispose() {
     _name.dispose();
     _price.dispose();
     _category.dispose();
+    _categoryFocus.dispose();
     _imageUrl.dispose();
     _description.dispose();
     super.dispose();
@@ -68,7 +100,7 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
       id: widget.item?.id ?? '',
       name: _name.text.trim(),
       price: double.parse(_price.text.trim()),
-      category: _category.text.trim(),
+      category: matchCategory(_category.text, _categories),
       imageUrl: url.isEmpty ? null : url,
       description: description.isEmpty ? null : description,
       available: _available,
@@ -157,15 +189,28 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
               validator: validatePrice,
             ),
             const SizedBox(height: 16),
-            TextFormField(
-              controller: _category,
-              decoration: const InputDecoration(
-                labelText: 'Category',
-                helperText: 'e.g. Meals, Snacks, Drinks',
-              ),
-              textCapitalization: TextCapitalization.words,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+            Autocomplete<String>(
+              textEditingController: _category,
+              focusNode: _categoryFocus,
+              optionsBuilder: (value) {
+                final typed = value.text.trim().toLowerCase();
+                return _categories.where(
+                  (c) => c.toLowerCase().contains(typed),
+                );
+              },
+              fieldViewBuilder: (context, controller, focusNode, onSubmit) =>
+                  TextFormField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    decoration: const InputDecoration(
+                      labelText: 'Category',
+                      helperText: 'Pick one or type a new category',
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                    onFieldSubmitted: (_) => onSubmit(),
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
             ),
             const SizedBox(height: 16),
             TextFormField(

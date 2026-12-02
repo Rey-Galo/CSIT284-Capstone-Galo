@@ -31,7 +31,8 @@ service cloud.firestore {
       // Only these status changes are allowed:
       //   pending -> ready      (staff, sets readyAt)
       //   ready   -> picked_up  (staff, sets closedAt)
-      //   pending -> cancelled  (student, sets closedAt)
+      //   pending -> cancelled  (student or staff, sets closedAt)
+      //   ready   -> cancelled  (staff: no-show, sets closedAt)
       // Orders are never deleted so "My Orders" keeps the history.
       allow update: if (
           resource.data.status == 'pending'
@@ -44,7 +45,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['status', 'closedAt'])
         ) || (
-          resource.data.status == 'pending'
+          resource.data.status in ['pending', 'ready']
           && request.resource.data.status == 'cancelled'
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['status', 'closedAt'])

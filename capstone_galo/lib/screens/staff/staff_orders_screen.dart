@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -24,8 +26,14 @@ class StaffOrdersScreen extends StatelessWidget {
           actions: const [ExitStaffButton()],
           bottom: const TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.hourglass_top_rounded), text: 'Pending'),
-              Tab(icon: Icon(Icons.check_circle_outline), text: 'Ready'),
+              Tab(
+                icon: Icon(Icons.hourglass_top_rounded),
+                child: _TabLabel(status: OrderStatus.pending),
+              ),
+              Tab(
+                icon: Icon(Icons.check_circle_outline),
+                child: _TabLabel(status: OrderStatus.ready),
+              ),
             ],
           ),
         ),
@@ -38,6 +46,34 @@ class StaffOrdersScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tab title with a live count, e.g. "Pending (3)".
+class _TabLabel extends StatefulWidget {
+  const _TabLabel({required this.status});
+
+  final OrderStatus status;
+
+  @override
+  State<_TabLabel> createState() => _TabLabelState();
+}
+
+class _TabLabelState extends State<_TabLabel> {
+  late final Stream<int> _count = context
+      .read<OrderService>()
+      .watchOrdersByStatus(widget.status)
+      .map((orders) => orders.length);
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<int>(
+    stream: _count,
+    builder: (context, snap) {
+      final count = snap.data ?? 0;
+      return Text(
+        count == 0 ? widget.status.label : '${widget.status.label} ($count)',
+      );
+    },
+  );
 }
 
 class _OrderList extends StatefulWidget {
@@ -53,8 +89,25 @@ class _OrderListState extends State<_OrderList>
     with AutomaticKeepAliveClientMixin {
   late Stream<List<CanteenOrder>> _orders = _watch();
 
+  late final Timer _tick;
+
   Stream<List<CanteenOrder>> _watch() =>
       context.read<OrderService>().watchOrdersByStatus(widget.status);
+
+  @override
+  void initState() {
+    super.initState();
+    // Rebuilds the cards so their "waiting" times stay current.
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick.cancel();
+    super.dispose();
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -138,6 +191,49 @@ class _StaffOrderCardState extends State<_StaffOrderCard> {
     }
   }
 
+  /// Cancel (pending) or no-show (ready), after a confirm dialog. Both end as
+  /// "cancelled" and can't be undone.
+  Future<void> _close() async {
+    final order = widget.order;
+    final no = formatOrderNo(order.orderNo);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        final colors = Theme.of(context).colorScheme;
+        return AlertDialog(
+          icon: const Icon(Icons.cancel_outlined),
+          title: Text(
+            order.isReady ? 'Mark $no as no-show?' : 'Cancel order $no?',
+          ),
+          content: Text(
+            order.isReady
+                ? 'Nobody picked it up. ${order.studentName} will see it as '
+                      'cancelled.'
+                : '${order.studentName} will see it as cancelled.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Keep order'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.error,
+                foregroundColor: colors.onError,
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(order.isReady ? 'Mark no-show' : 'Cancel order'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+    await (order.isReady
+        ? _advance((s, id) => s.markNoShow(id), 'marked no-show')
+        : _advance((s, id) => s.cancelOrder(id), 'cancelled'));
+  }
+
   @override
   Widget build(BuildContext context) {
     final order = widget.order;
@@ -182,10 +278,24 @@ class _StaffOrderCardState extends State<_StaffOrderCard> {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    formatTime(order.isReady ? order.readyAt : order.createdAt),
+                    order.isReady
+                        ? 'Ready ${formatAgo(order.readyAt)}'
+                        : 'Placed ${formatAgo(order.createdAt)}',
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
+                  ),
+                  PopupMenuButton<void>(
+                    tooltip: 'More actions',
+                    enabled: !_saving,
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        onTap: _close,
+                        child: Text(
+                          order.isReady ? 'Mark no-show' : 'Cancel order',
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

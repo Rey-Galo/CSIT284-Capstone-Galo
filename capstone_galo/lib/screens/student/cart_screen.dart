@@ -28,18 +28,28 @@ class _CartScreenState extends State<CartScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _idCtrl;
   late final TextEditingController _nameCtrl;
+  late final StudentProvider _student;
   bool _submitting = false;
 
   @override
   void initState() {
     super.initState();
-    final student = context.read<StudentProvider>();
-    _idCtrl = TextEditingController(text: student.studentId ?? '');
-    _nameCtrl = TextEditingController(text: student.studentName ?? '');
+    _student = context.read<StudentProvider>()..addListener(_onStudentChanged);
+    _idCtrl = TextEditingController(text: _student.studentId ?? '');
+    _nameCtrl = TextEditingController(text: _student.studentName ?? '');
+  }
+
+  // "Not you?" cleared the student: don't keep their details in the form.
+  void _onStudentChanged() {
+    if (!_student.hasStudent) {
+      _idCtrl.clear();
+      _nameCtrl.clear();
+    }
   }
 
   @override
   void dispose() {
+    _student.removeListener(_onStudentChanged);
     _idCtrl.dispose();
     _nameCtrl.dispose();
     super.dispose();

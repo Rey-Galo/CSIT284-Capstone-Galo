@@ -58,6 +58,33 @@ class _MenuScreenState extends State<MenuScreen> {
   void _openOrders() =>
       _openTab(StudentHomeState.ordersTab, const MyOrdersScreen());
 
+  /// "Not you?": forgets the saved student on this phone after a confirm.
+  Future<void> _switchStudent() async {
+    final student = context.read<StudentProvider>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.switch_account_outlined),
+        title: Text('Not ${student.studentId}?'),
+        content: const Text(
+          'This phone will forget that student ID and name. Their orders stay '
+          'safe and show up again when they enter their ID.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Switch student'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await student.clear();
+  }
+
   void _clearFilters() {
     _searchController.clear();
     setState(() {
@@ -95,6 +122,7 @@ class _MenuScreenState extends State<MenuScreen> {
           drawer: _MenuDrawer(
             onOpenOrders: _openOrders,
             onOpenStaff: _openStaff,
+            onSwitchStudent: _switchStudent,
           ),
           body: StreamBuilder<List<FoodItem>>(
             stream: _menu,
@@ -483,15 +511,21 @@ class _CategoryTile extends StatelessWidget {
 }
 
 class _MenuDrawer extends StatelessWidget {
-  const _MenuDrawer({required this.onOpenOrders, required this.onOpenStaff});
+  const _MenuDrawer({
+    required this.onOpenOrders,
+    required this.onOpenStaff,
+    required this.onSwitchStudent,
+  });
 
   final VoidCallback onOpenOrders;
   final VoidCallback onOpenStaff;
+  final VoidCallback onSwitchStudent;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final student = context.watch<StudentProvider>();
     void close(VoidCallback then) {
       Navigator.pop(context);
       then();
@@ -507,6 +541,8 @@ class _MenuDrawer extends StatelessWidget {
             close(onOpenOrders);
           case 2:
             close(onOpenStaff);
+          case 3:
+            close(onSwitchStudent);
         }
       },
       children: [
@@ -564,6 +600,12 @@ class _MenuDrawer extends StatelessWidget {
           selectedIcon: Icon(Icons.storefront),
           label: Text('Staff Mode'),
         ),
+        // Last, so the indexes above stay the same when it's hidden.
+        if (student.hasStudent)
+          const NavigationDrawerDestination(
+            icon: Icon(Icons.switch_account_outlined),
+            label: Text('Switch student'),
+          ),
       ],
     );
   }
