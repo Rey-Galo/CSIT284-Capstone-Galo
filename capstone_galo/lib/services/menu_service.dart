@@ -28,8 +28,13 @@ class MenuService {
   Future<void> addItem(FoodItem item) =>
       _items.add({...item.toMap(), 'createdAt': FieldValue.serverTimestamp()});
 
-  Future<void> updateItem(FoodItem item) =>
-      _items.doc(item.id).update(item.toMap());
+  /// Saves an edited item. With [keepAvailability], the stored sold-out flag is
+  /// left alone, so an edit can't undo a toggle made from the list meanwhile.
+  Future<void> updateItem(FoodItem item, {bool keepAvailability = false}) {
+    final data = item.toMap();
+    if (keepAvailability) data.remove('available');
+    return _items.doc(item.id).update(data);
+  }
 
   Future<void> setAvailable(String id, bool available) =>
       _items.doc(id).update({'available': available});

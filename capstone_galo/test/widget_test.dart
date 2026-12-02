@@ -143,4 +143,74 @@ void main() {
     expect(find.text('Ready'), findsOneWidget);
     expect(find.textContaining('ready for pickup'), findsOneWidget);
   });
+
+  Future<void> fillCartAndPlace(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Add to cart'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 item selected'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Student ID'),
+      '2021-00123',
+    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Juan');
+    await tester.tap(find.text('Place Order'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Place Order works again after a successful order', (
+    tester,
+  ) async {
+    await tester.pumpWidget(CanteenApp(firestore: db, student: student));
+    await tester.pumpAndSettle();
+    await fillCartAndPlace(tester);
+    expect(find.text('#0001'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add to cart'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 item selected'));
+    await tester.pumpAndSettle();
+
+    // Regression: the button used to stay a disabled spinner.
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Place Order'),
+    );
+    expect(button.onPressed, isNotNull);
+  });
+
+  testWidgets('a dish repriced meanwhile updates the cart instead', (
+    tester,
+  ) async {
+    await tester.pumpWidget(CanteenApp(firestore: db, student: student));
+    await tester.pumpAndSettle();
+    final adobo =
+        (await db
+                .collection('menu_items')
+                .where('name', isEqualTo: 'Chicken Adobo with Rice')
+                .get())
+            .docs
+            .single;
+
+    await tester.tap(find.byTooltip('Add to cart'));
+    await tester.pumpAndSettle();
+    await adobo.reference.update({'price': 80});
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 item selected'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Student ID'),
+      '2021-00123',
+    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Juan');
+    await tester.tap(find.text('Place Order'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The menu changed'), findsOneWidget);
+    expect(find.textContaining('is now ₱80.00'), findsOneWidget);
+    expect((await db.collection('orders').get()).docs, isEmpty);
+  });
 }

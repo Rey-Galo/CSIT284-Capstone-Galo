@@ -1,10 +1,14 @@
 import 'package:capstone_galo/models/canteen_order.dart';
 import 'package:capstone_galo/models/food_item.dart';
+import 'package:capstone_galo/screens/staff/menu_item_form_screen.dart';
 import 'package:capstone_galo/services/config_service.dart';
 import 'package:capstone_galo/services/menu_service.dart';
 import 'package:capstone_galo/services/order_service.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+const adobo = FoodItem(id: 'a', name: 'Adobo', price: 75, category: 'Meals');
+const tea = FoodItem(id: 't', name: 'Iced Tea', price: 25, category: 'Drinks');
 
 void main() {
   late FakeFirebaseFirestore db;
@@ -28,6 +32,13 @@ void main() {
       .timeout(const Duration(seconds: 2)))!;
 
   group('OrderService', () {
+    // placeOrder checks each line against the menu, so the dishes must exist.
+    setUp(() async {
+      final menu = db.collection('menu_items');
+      await menu.doc('a').set(adobo.toMap());
+      await menu.doc('t').set(tea.toMap());
+    });
+
     test(
       'placeOrder creates a pending cash order with incrementing numbers',
       () async {
@@ -61,6 +72,36 @@ void main() {
           db,
         ).placeOrder(studentId: 'S1', studentName: 'Ana', lines: const []),
         throwsArgumentError,
+      );
+    });
+
+    test('placeOrder refuses dishes that changed on the menu', () async {
+      final service = OrderService(db);
+      await db.collection('menu_items').doc('a').update({'price': 80});
+      await db.collection('menu_items').doc('t').update({'available': false});
+
+      await expectLater(
+        service.placeOrder(studentId: 'S1', studentName: 'Ana', lines: lines),
+        throwsA(
+          isA<MenuChangedException>()
+              .having((e) => e.fresh['a']?.price, 'new Adobo price', 80)
+              .having((e) => e.fresh['t']?.available, 'tea available', false),
+        ),
+      );
+      expect(await service.watchStudentOrders('S1').first, isEmpty);
+    });
+
+    test('placeOrder refuses a dish deleted from the menu', () async {
+      await db.collection('menu_items').doc('t').delete();
+      await expectLater(
+        OrderService(
+          db,
+        ).placeOrder(studentId: 'S1', studentName: 'Ana', lines: lines),
+        throwsA(
+          isA<MenuChangedException>().having((e) => e.fresh, 'fresh', {
+            't': null,
+          }),
+        ),
       );
     });
 
@@ -192,6 +233,21 @@ void main() {
       expect(menu.first.available, isFalse);
     });
 
+    test('updateItem can keep the stored availability', () async {
+      final service = MenuService(db);
+      await db.collection('menu_items').doc('a').set(adobo.toMap());
+      await service.setAvailable('a', false); // toggled from the list
+      await service.updateItem(
+        const FoodItem(id: 'a', name: 'Adobo Rice', price: 75, category: 'M'),
+        keepAvailability: true,
+      );
+      final saved = (await service.watchMenu().first).firstWhere(
+        (i) => i.id == 'a',
+      );
+      expect(saved.name, 'Adobo Rice');
+      expect(saved.available, isFalse);
+    });
+
     test('seedSampleMenu fills the menu', () async {
       await MenuService(db).seedSampleMenu();
       expect(await MenuService(db).watchMenu().first, isNotEmpty);
@@ -224,6 +280,25 @@ void main() {
       expect(byName['Turon'], 'https://example.com/mine.jpg');
       expect(byName['Kwek-kwek'], isNull);
     });
+  });
+
+  test('validatePrice accepts pesos with up to 2 decimals only', () {
+    for (final ok in ['45', '45.5', '45.50', ' 10000 ']) {
+      expect(validatePrice(ok), isNull, reason: ok);
+    }
+    for (final bad in [
+      '',
+      '0',
+      '-5',
+      '1.234',
+      'NaN',
+      'Infinity',
+      '1e9',
+      '10000.01',
+      'abc',
+    ]) {
+      expect(validatePrice(bad), isNotNull, reason: bad);
+    }
   });
 
   group('ConfigService', () {

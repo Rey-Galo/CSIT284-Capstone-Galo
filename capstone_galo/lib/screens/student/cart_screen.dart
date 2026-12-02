@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/cart_item.dart';
+import '../../models/food_item.dart';
 import '../../services/order_service.dart';
 import '../../state/cart_provider.dart';
 import '../../state/student_provider.dart';
 import '../../theme/tokens.dart';
+import '../../utils/format.dart';
 import '../../widgets/menu_item_card.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/qty_stepper.dart';
@@ -70,19 +72,20 @@ class _CartScreenState extends State<CartScreen> {
     final studentName = _nameCtrl.text.trim();
 
     setState(() => _submitting = true);
+    final String orderId;
     try {
-      final orderId = await orders.placeOrder(
+      orderId = await orders.placeOrder(
         studentId: studentId,
         studentName: studentName,
         lines: cart.toOrderLines(),
       );
-      await student.save(studentId, studentName);
-      cart.clear();
-      // Close the cart, then show the live order status.
-      navigator.popUntil((route) => route.isFirst);
-      navigator.push(
-        MaterialPageRoute(builder: (_) => OrderStatusScreen(orderId: orderId)),
-      );
+    } on MenuChangedException catch (e) {
+      final names = {for (final l in cart.items) l.item.id: l.item.name};
+      cart.syncWithMenu(e.fresh);
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      await _showMenuChanged(e.fresh, names);
+      return;
     } catch (_) {
       if (mounted) setState(() => _submitting = false);
       messenger.showSnackBar(
@@ -90,7 +93,56 @@ class _CartScreenState extends State<CartScreen> {
           content: Text("Couldn't place your order. Please try again."),
         ),
       );
+      return;
     }
+
+    // The order exists now, so failing to remember the student on this phone
+    // must not look like a failed order (the student would order twice).
+    try {
+      await student.save(studentId, studentName);
+    } catch (e) {
+      debugPrint('Could not save the student on this device: $e');
+    }
+    cart.clear();
+    // The Cart tab stays alive in StudentHome, so reset the button.
+    if (mounted) setState(() => _submitting = false);
+    // Close the cart, then show the live order status.
+    navigator.popUntil((route) => route.isFirst);
+    navigator.push(
+      MaterialPageRoute(builder: (_) => OrderStatusScreen(orderId: orderId)),
+    );
+  }
+
+  /// Tells the student what changed on the menu since they filled the cart.
+  Future<void> _showMenuChanged(
+    Map<String, FoodItem?> fresh,
+    Map<String, String> names,
+  ) {
+    final changes = [
+      for (final MapEntry(key: id, value: item) in fresh.entries)
+        switch (item) {
+          null => '${names[id] ?? 'A dish'} was removed from the menu.',
+          FoodItem(available: false) => '${item.name} is sold out.',
+          _ => '${item.name} is now ${formatPeso(item.price)}.',
+        },
+    ];
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.update_rounded),
+        title: const Text('The menu changed'),
+        content: Text(
+          '${changes.join('\n')}\n\nYour cart was updated. '
+          'Please check it before placing your order.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Review cart'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

@@ -55,6 +55,23 @@ void main() {
     expect(cart.total, 0);
   });
 
+  test('syncWithMenu drops gone dishes and reprices the rest', () {
+    cart.add(adobo);
+    cart.add(adobo);
+    cart.add(tea);
+    cart.syncWithMenu({
+      'a': const FoodItem(id: 'a', name: 'Adobo', price: 80, category: 'M'),
+      't': null, // deleted
+      'x': adobo, // not in the cart: ignored
+    });
+    expect(cart.items.single.item.price, 80);
+    expect(cart.qtyOf('a'), 2);
+    expect(cart.total, 160);
+
+    cart.syncWithMenu({'a': soldOut});
+    expect(cart.isEmpty, isTrue);
+  });
+
   test('toOrderLines copies name, price and quantity', () {
     cart.add(tea);
     cart.add(tea);

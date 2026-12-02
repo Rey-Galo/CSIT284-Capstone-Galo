@@ -29,14 +29,19 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
         : null;
   }
 
+  // Runs when StudentProvider notifies; re-subscribes only if the ID changed.
   @override
-  Widget build(BuildContext context) {
-    final student = context.watch<StudentProvider>();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final student = Provider.of<StudentProvider>(context);
     if (student.studentId != _forStudentId) {
       _forStudentId = student.studentId;
       _subscribe(student);
     }
+  }
 
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('My Orders')),
       body: _orders == null
@@ -52,7 +57,9 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 if (snap.hasError) {
                   return ErrorState(
                     title: "Couldn't load your orders",
-                    onRetry: () => setState(() => _subscribe(student)),
+                    onRetry: () => setState(
+                      () => _subscribe(context.read<StudentProvider>()),
+                    ),
                   );
                 }
                 if (!snap.hasData) return const SkeletonList();
@@ -60,7 +67,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 if (orders.isEmpty) {
                   return EmptyState(
                     icon: Icons.receipt_long_outlined,
-                    title: 'No orders for ${student.studentId}.',
+                    title: 'No orders for $_forStudentId.',
                     message: 'Your orders will show up here.',
                   );
                 }

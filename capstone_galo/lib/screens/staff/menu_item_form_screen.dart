@@ -4,6 +4,21 @@ import 'package:provider/provider.dart';
 import '../../models/food_item.dart';
 import '../../services/menu_service.dart';
 
+/// Highest price staff can enter; anything above is almost surely a typo.
+const maxPrice = 10000;
+
+// Plain pesos with up to 2 decimals (rejects NaN, Infinity and 1e9).
+final _priceFormat = RegExp(r'^\d+(\.\d{1,2})?$');
+
+/// Form validator for a menu price in pesos.
+String? validatePrice(String? value) {
+  final text = value?.trim() ?? '';
+  final price = _priceFormat.hasMatch(text) ? double.parse(text) : null;
+  if (price == null || price <= 0) return 'Enter a price like 45 or 45.50';
+  if (price > maxPrice) return 'Price must be ₱$maxPrice or less';
+  return null;
+}
+
 /// Add a new menu item (when [item] is null) or edit an existing one.
 class MenuItemFormScreen extends StatefulWidget {
   const MenuItemFormScreen({super.key, this.item});
@@ -60,7 +75,12 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
     );
     setState(() => _saving = true);
     try {
-      _isEdit ? await service.updateItem(item) : await service.addItem(item);
+      _isEdit
+          ? await service.updateItem(
+              item,
+              keepAvailability: _available == widget.item!.available,
+            )
+          : await service.addItem(item);
       navigator.pop();
     } catch (_) {
       if (mounted) setState(() => _saving = false);
@@ -134,11 +154,7 @@ class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              validator: (v) {
-                final price = double.tryParse(v?.trim() ?? '');
-                if (price == null || price <= 0) return 'Enter a valid price';
-                return null;
-              },
+              validator: validatePrice,
             ),
             const SizedBox(height: 16),
             TextFormField(

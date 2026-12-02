@@ -1,6 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/canteen_order.dart';
+import '../models/food_item.dart';
+
+/// Thrown by [OrderService.placeOrder] when a dish in the order was deleted,
+/// sold out or repriced after it went into the cart. No order is written.
+class MenuChangedException implements Exception {
+  const MenuChangedException(this.fresh);
+
+  /// Changed item ID → its current menu entry (null if it was deleted).
+  final Map<String, FoodItem?> fresh;
+
+  @override
+  String toString() => 'MenuChangedException(${fresh.keys.join(', ')})';
+}
 
 class OrderService {
   OrderService(this._db);
@@ -10,10 +23,16 @@ class OrderService {
   CollectionReference<Map<String, dynamic>> get _orders =>
       _db.collection('orders');
 
+  CollectionReference<Map<String, dynamic>> get _menu =>
+      _db.collection('menu_items');
+
   DocumentReference<Map<String, dynamic>> get _config =>
       _db.collection('config').doc('app');
 
   /// Creates a pending, cash-on-pickup order and returns its document ID.
+  ///
+  /// Each line is checked against the live menu in the same transaction: a
+  /// deleted, sold-out or repriced dish throws [MenuChangedException].
   ///
   /// The short pickup number (`orderNo`) comes from the `config/app.nextOrderNo`
   /// counter, incremented in the same transaction so two students never get
@@ -27,7 +46,20 @@ class OrderService {
     final orderRef = _orders.doc();
     final total = lines.fold<double>(0, (acc, l) => acc + l.subtotal);
 
-    await _db.runTransaction((tx) async {
+    final changed = await _db.runTransaction((tx) async {
+      // All reads come before any write, as Firestore transactions require.
+      final changed = <String, FoodItem?>{};
+      for (final line in lines) {
+        final snap = await tx.get(_menu.doc(line.menuItemId));
+        final item = snap.exists
+            ? FoodItem.fromMap(snap.id, snap.data()!)
+            : null;
+        if (item == null || !item.available || item.price != line.price) {
+          changed[line.menuItemId] = item;
+        }
+      }
+      if (changed.isNotEmpty) return changed;
+
       final config = await tx.get(_config);
       final orderNo = (config.data()?['nextOrderNo'] as num?)?.toInt() ?? 1;
       tx.set(_config, {'nextOrderNo': orderNo + 1}, SetOptions(merge: true));
@@ -42,9 +74,12 @@ class OrderService {
           status: OrderStatus.pending,
         ).toMap(),
         'createdAt': FieldValue.serverTimestamp(),
-        'readyAt': null,
       });
+      return changed;
     });
+    // Thrown out here, not inside the transaction, so the platform can't
+    // wrap it in its own error type.
+    if (changed.isNotEmpty) throw MenuChangedException(changed);
     return orderRef.id;
   }
 

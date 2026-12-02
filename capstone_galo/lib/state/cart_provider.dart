@@ -47,6 +47,22 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Applies menu changes found when placing an order (see
+  /// `MenuChangedException`): deleted or sold-out dishes leave the cart,
+  /// repriced ones keep their quantity at the new price.
+  void syncWithMenu(Map<String, FoodItem?> fresh) {
+    fresh.forEach((id, item) {
+      final line = _items[id];
+      if (line == null) return;
+      if (item == null || !item.available) {
+        _items.remove(id);
+      } else {
+        _items[id] = CartItem(item: item, qty: line.qty);
+      }
+    });
+    notifyListeners();
+  }
+
   void clear() {
     _items.clear();
     notifyListeners();

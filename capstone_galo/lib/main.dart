@@ -38,8 +38,10 @@ Future<FirebaseFirestore> _openDatabase() async {
       '${DefaultFirebaseOptions.currentPlatform.projectId}.',
     );
     return FirebaseFirestore.instance;
-  } on UnsupportedError {
-    debugPrint('Firebase not configured: running with in-memory demo data.');
+  } catch (e) {
+    // UnsupportedError: platform not configured. Anything else (e.g. a
+    // FirebaseException): still open the app instead of crashing at launch.
+    debugPrint('Firebase unavailable ($e): running with in-memory demo data.');
     final demo = FakeFirebaseFirestore();
     await MenuService(demo).seedSampleMenu();
     return demo;

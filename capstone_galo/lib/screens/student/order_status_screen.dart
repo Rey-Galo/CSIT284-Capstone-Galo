@@ -30,8 +30,12 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
   bool _cancelling = false;
   OrderStatus? _lastStatus;
 
+  // Status changes are handled here, not in build, so rebuilds can't buzz.
   Stream<CanteenOrder?> _watch() =>
-      context.read<OrderService>().watchOrder(widget.orderId);
+      context.read<OrderService>().watchOrder(widget.orderId).map((order) {
+        if (order != null) _onStatus(order.status);
+        return order;
+      });
 
   Future<void> _cancel() async {
     final messenger = ScaffoldMessenger.of(context);
@@ -109,7 +113,6 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
               title: 'Order not found.',
             );
           }
-          _onStatus(order.status);
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg + 4),
             children: [
