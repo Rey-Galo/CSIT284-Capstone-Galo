@@ -112,6 +112,8 @@ class _MenuScreenState extends State<MenuScreen> {
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
       child: GestureDetector(
+        // Tap outside a field closes the keyboard; not a button for screen readers.
+        excludeFromSemantics: true,
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
           drawer: _MenuDrawer(
@@ -359,25 +361,23 @@ class _Header extends StatelessWidget {
                 Row(
                   children: [
                     // Avatar opens the drawer (My Orders, Staff Mode).
-                    Semantics(
-                      button: true,
-                      label: 'Open menu',
-                      child: GestureDetector(
-                        onTap: () => Scaffold.of(context).openDrawer(),
-                        child: CircleAvatar(
-                          radius: 22,
-                          backgroundColor: colors.surfaceContainerLowest,
-                          foregroundColor: colors.primary,
-                          child: initials.isEmpty
-                              ? const Icon(Icons.person_rounded)
-                              : Text(
-                                  initials,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: colors.primary,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                    IconButton(
+                      tooltip: 'Open menu',
+                      padding: EdgeInsets.zero,
+                      onPressed: () => Scaffold.of(context).openDrawer(),
+                      icon: CircleAvatar(
+                        radius: 22,
+                        backgroundColor: colors.surfaceContainerLowest,
+                        foregroundColor: colors.primary,
+                        child: initials.isEmpty
+                            ? const Icon(Icons.person_rounded)
+                            : Text(
+                                initials,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: colors.primary,
+                                  fontWeight: FontWeight.w800,
                                 ),
-                        ),
+                              ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),

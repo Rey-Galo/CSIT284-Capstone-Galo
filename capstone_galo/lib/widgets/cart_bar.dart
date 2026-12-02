@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../state/cart_provider.dart';
 import '../theme/tokens.dart';
+import '../utils/format.dart';
 import 'motion.dart';
 
 /// Dark "N items selected" bar that slides up once the cart has something in
@@ -50,7 +51,11 @@ class CartBar extends StatelessWidget {
                   ),
                   child: Semantics(
                     button: true,
-                    label: 'View cart',
+                    // One clear sentence instead of the bar's separate texts.
+                    label:
+                        'View cart, $qty item${qty == 1 ? '' : 's'}, '
+                        '${formatPeso(cart.total)}',
+                    excludeSemantics: true,
                     child: Material(
                       color: colors.inverseSurface,
                       borderRadius: AppRadius.smAll,

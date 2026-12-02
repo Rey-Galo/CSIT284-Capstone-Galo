@@ -168,6 +168,8 @@ class _CartScreenState extends State<CartScreen> {
     );
 
     return GestureDetector(
+      // Tap outside a field closes the keyboard; not a button for screen readers.
+      excludeFromSemantics: true,
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         appBar: AppBar(title: const Text('Checkout')),
@@ -478,6 +480,7 @@ class _CartLine extends StatelessWidget {
                 child: PriceText(line.subtotal),
               ),
               QtyStepper(
+                name: line.item.name,
                 qty: line.qty,
                 onAdd: () => cart.add(line.item),
                 onRemove: () => cart.decrement(line.item.id),

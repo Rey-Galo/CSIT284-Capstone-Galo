@@ -273,4 +273,20 @@ void main() {
     final order = (await db.collection('orders').get()).docs.single;
     expect(order['studentId'], 'ABC-1');
   });
+
+  testWidgets('checkout meets tap target and label guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(CanteenApp(firestore: db, student: student));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add to cart'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 item selected'));
+    await tester.pumpAndSettle();
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
 }

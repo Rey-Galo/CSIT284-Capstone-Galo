@@ -153,10 +153,18 @@ class SoldOutPill extends StatelessWidget {
 
 /// Add button, − qty + stepper or "Sold out" pill for one menu item.
 class ItemQtyControl extends StatelessWidget {
-  const ItemQtyControl({super.key, required this.item, this.size = 26});
+  const ItemQtyControl({
+    super.key,
+    required this.item,
+    this.size = 26,
+    this.tapSize = 48,
+  });
 
   final FoodItem item;
   final double size;
+
+  /// See [RoundIconButton.tapSize].
+  final double tapSize;
 
   @override
   Widget build(BuildContext context) {
@@ -175,8 +183,10 @@ class ItemQtyControl extends StatelessWidget {
     } else if (qty > 0) {
       child = QtyStepper(
         key: const ValueKey('stepper'),
+        name: item.name,
         qty: qty,
         size: size,
+        tapSize: tapSize,
         onAdd: add,
         onRemove: () => cart.decrement(item.id),
       );
@@ -186,6 +196,7 @@ class ItemQtyControl extends StatelessWidget {
         icon: Icons.add_rounded,
         tooltip: 'Add to cart',
         size: size,
+        tapSize: tapSize,
         onPressed: add,
       );
     }
@@ -297,7 +308,10 @@ class MenuItemCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        ItemQtyControl(item: item),
+                        // shortcut: 40 px targets here so the price stays
+                        // readable on 360 dp phones; 48 px needs the stepper
+                        // on its own row.
+                        ItemQtyControl(item: item, tapSize: 40),
                       ],
                     ),
                   ),
