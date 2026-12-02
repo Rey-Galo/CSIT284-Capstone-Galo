@@ -11,9 +11,7 @@ import '../../widgets/menu_item_card.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/state_views.dart';
 import '../staff/staff_pin_screen.dart';
-import 'cart_screen.dart';
 import 'food_details_screen.dart';
-import 'my_orders_screen.dart';
 import 'student_home.dart';
 
 class MenuScreen extends StatefulWidget {
@@ -47,16 +45,10 @@ class _MenuScreenState extends State<MenuScreen> {
   void _push(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
 
-  /// Switches to [tab] when inside [StudentHome], otherwise pushes [page].
-  void _openTab(int tab, Widget page) {
-    final home = StudentHome.maybeOf(context);
-    home == null ? _push(page) : home.select(tab);
-  }
-
-  void _openCart() => _openTab(StudentHomeState.cartTab, const CartScreen());
+  void _openTab(int tab) => StudentHome.maybeOf(context)?.select(tab);
+  void _openCart() => _openTab(StudentHomeState.cartTab);
+  void _openOrders() => _openTab(StudentHomeState.ordersTab);
   void _openStaff() => _push(const StaffPinScreen());
-  void _openOrders() =>
-      _openTab(StudentHomeState.ordersTab, const MyOrdersScreen());
 
   /// "Not you?": forgets the saved student on this phone after a confirm.
   Future<void> _switchStudent() async {
@@ -100,7 +92,10 @@ class _MenuScreenState extends State<MenuScreen> {
       for (final item in items)
         if ((category == null || item.category == category) &&
             (!_availableOnly || item.available) &&
-            (q.isEmpty || item.name.toLowerCase().contains(q)))
+            (q.isEmpty ||
+                '${item.name} ${item.category} ${item.description ?? ''}'
+                    .toLowerCase()
+                    .contains(q)))
           item,
     ];
   }
@@ -251,12 +246,14 @@ class _MenuScreenState extends State<MenuScreen> {
     // A selected category that left the menu falls back to "All".
     final selected = categories.contains(_category) ? _category : null;
     final visible = _filter(items, selected);
+    // Fixed heights grow with the user's font size so labels never clip.
+    final textScaler = MediaQuery.textScalerOf(context);
 
     return [
       SliverToBoxAdapter(
         child: Container(
           color: Theme.of(context).colorScheme.surfaceContainerLowest,
-          height: 96,
+          height: 80 + textScaler.scale(16),
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(
@@ -300,11 +297,12 @@ class _MenuScreenState extends State<MenuScreen> {
           sliver: SliverGrid.builder(
             // New key per filter so the grid replays its entrance on change.
             key: ValueKey('$selected|$_query|$_availableOnly'),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               mainAxisSpacing: AppSpacing.md,
               crossAxisSpacing: AppSpacing.md,
-              mainAxisExtent: 208,
+              // About 36 px of a card is its name and category lines.
+              mainAxisExtent: 172 + textScaler.scale(36),
             ),
             itemCount: visible.length,
             itemBuilder: (context, i) {
@@ -419,7 +417,7 @@ class _Header extends StatelessWidget {
                           borderRadius: AppRadius.smAll,
                         ),
                       ),
-                      icon: const Icon(Icons.notifications_rounded),
+                      icon: const Icon(Icons.receipt_long_rounded),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                   ],
@@ -532,19 +530,12 @@ class _MenuDrawer extends StatelessWidget {
     }
 
     return NavigationDrawer(
-      selectedIndex: 0,
-      onDestinationSelected: (i) {
-        switch (i) {
-          case 0:
-            Navigator.pop(context);
-          case 1:
-            close(onOpenOrders);
-          case 2:
-            close(onOpenStaff);
-          case 3:
-            close(onSwitchStudent);
-        }
-      },
+      selectedIndex: null,
+      onDestinationSelected: (i) => close(switch (i) {
+        0 => onOpenOrders,
+        1 => onOpenStaff,
+        _ => onSwitchStudent,
+      }),
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -577,11 +568,6 @@ class _MenuDrawer extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const NavigationDrawerDestination(
-          icon: Icon(Icons.restaurant_menu_outlined),
-          selectedIcon: Icon(Icons.restaurant_menu),
-          label: Text('Menu'),
         ),
         const NavigationDrawerDestination(
           icon: Icon(Icons.receipt_long_outlined),

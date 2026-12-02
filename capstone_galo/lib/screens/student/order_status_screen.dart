@@ -10,6 +10,7 @@ import '../../utils/format.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/status_chip.dart';
+import 'student_home.dart';
 
 /// Hero tag for an order's pickup number (shared with My Orders).
 String orderHeroTag(String orderId) => 'order-no-$orderId';
@@ -78,6 +79,12 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
     }
   }
 
+  /// Closes every pushed screen and shows the Menu tab.
+  void _backToMenu() {
+    StudentHome.maybeOf(context)?.select(StudentHomeState.menuTab);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+
   /// Buzz once when the order turns ready while this screen is open.
   void _onStatus(OrderStatus status) {
     if (_lastStatus != null &&
@@ -108,9 +115,13 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
           }
           final order = snap.data;
           if (order == null) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.receipt_long_outlined,
               title: 'Order not found.',
+              action: FilledButton.tonal(
+                onPressed: _backToMenu,
+                child: const Text('Back to menu'),
+              ),
             );
           }
           return ListView(
@@ -178,8 +189,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               FilledButton.tonal(
-                onPressed: () =>
-                    Navigator.of(context).popUntil((r) => r.isFirst),
+                onPressed: _backToMenu,
                 child: const Text('Back to menu'),
               ),
               AnimatedSize(

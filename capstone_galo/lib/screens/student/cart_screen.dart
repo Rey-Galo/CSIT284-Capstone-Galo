@@ -78,7 +78,9 @@ class _CartScreenState extends State<CartScreen> {
     final orders = context.read<OrderService>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final studentId = _idCtrl.text.trim();
+    final home = StudentHome.maybeOf(context);
+    // Uppercase so "a123" and "A123" find the same orders.
+    final studentId = _idCtrl.text.trim().toUpperCase();
     final studentName = _nameCtrl.text.trim();
 
     setState(() => _submitting = true);
@@ -116,7 +118,9 @@ class _CartScreenState extends State<CartScreen> {
     cart.clear();
     // The Cart tab stays alive in StudentHome, so reset the button.
     if (mounted) setState(() => _submitting = false);
-    // Close the cart, then show the live order status.
+    // Close the cart, then show the live order status. Going back from there
+    // lands on the Menu tab, not on an empty cart.
+    home?.select(StudentHomeState.menuTab);
     navigator.popUntil((route) => route.isFirst);
     navigator.push(
       MaterialPageRoute(builder: (_) => OrderStatusScreen(orderId: orderId)),
@@ -177,13 +181,9 @@ class _CartScreenState extends State<CartScreen> {
                   title: 'Your cart is empty.',
                   message: 'Add a dish from the menu to get started.',
                   action: FilledButton.tonal(
-                    onPressed: () {
-                      // In the Cart tab there is no route to pop.
-                      final home = StudentHome.maybeOf(context);
-                      home == null
-                          ? Navigator.pop(context)
-                          : home.select(StudentHomeState.menuTab);
-                    },
+                    onPressed: () => StudentHome.maybeOf(
+                      context,
+                    )?.select(StudentHomeState.menuTab),
                     child: const Text('Browse menu'),
                   ),
                 )
@@ -243,7 +243,10 @@ class _CartScreenState extends State<CartScreen> {
                                 decoration: const InputDecoration(
                                   labelText: 'Student ID',
                                   prefixIcon: Icon(Icons.badge_outlined),
+                                  counterText: '',
                                 ),
+                                textCapitalization:
+                                    TextCapitalization.characters,
                                 textInputAction: TextInputAction.next,
                                 autocorrect: false,
                                 maxLength: 20,
@@ -258,9 +261,14 @@ class _CartScreenState extends State<CartScreen> {
                                 decoration: const InputDecoration(
                                   labelText: 'Name',
                                   prefixIcon: Icon(Icons.person_outline),
+                                  counterText: '',
                                 ),
                                 textCapitalization: TextCapitalization.words,
                                 textInputAction: TextInputAction.done,
+                                // Done places the order, so the keyboard never
+                                // has to be closed to reach the button.
+                                onFieldSubmitted: (_) =>
+                                    _submitting ? null : _submit(),
                                 keyboardType: TextInputType.name,
                                 autofillHints: const [AutofillHints.name],
                                 maxLength: 40,
@@ -464,6 +472,8 @@ class _CartLine extends StatelessWidget {
                 ),
                 Text(
                   line.item.category,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),

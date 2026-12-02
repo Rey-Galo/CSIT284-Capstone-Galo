@@ -82,4 +82,11 @@ void main() {
     expect(line.qty, 2);
     expect(line.subtotal, 50);
   });
+
+  test('quantity stops at the max', () {
+    for (var i = 0; i < CartProvider.maxQty + 5; i++) {
+      cart.add(adobo);
+    }
+    expect(cart.qtyOf('a'), CartProvider.maxQty);
+  });
 }

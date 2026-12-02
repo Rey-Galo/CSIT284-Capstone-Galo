@@ -10,9 +10,12 @@ import 'my_orders_screen.dart';
 class StudentHome extends StatefulWidget {
   const StudentHome({super.key});
 
-  /// The surrounding tab host, or null when a screen is shown on its own.
+  /// Pushed routes sit above StudentHome in the tree, so they reach it here.
+  static final tabs = GlobalKey<StudentHomeState>();
+
+  /// The tab host, or null when a screen is shown on its own (tests).
   static StudentHomeState? maybeOf(BuildContext context) =>
-      context.findAncestorStateOfType<StudentHomeState>();
+      context.findAncestorStateOfType<StudentHomeState>() ?? tabs.currentState;
 
   @override
   State<StudentHome> createState() => StudentHomeState();

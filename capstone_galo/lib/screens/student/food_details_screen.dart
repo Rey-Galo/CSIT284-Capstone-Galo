@@ -5,7 +5,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/cart_bar.dart';
 import '../../widgets/menu_item_card.dart';
 import '../../widgets/motion.dart';
-import 'cart_screen.dart';
+import 'student_home.dart';
 
 /// One dish: big picture, name, price, quantity and description.
 class FoodDetailsScreen extends StatelessWidget {
@@ -102,10 +102,12 @@ class FoodDetailsScreen extends StatelessWidget {
           ),
         ],
       ),
+      // Back to the Cart tab instead of stacking a second cart screen.
       bottomNavigationBar: CartBar(
-        onPressed: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => const CartScreen())),
+        onPressed: () {
+          StudentHome.maybeOf(context)?.select(StudentHomeState.cartTab);
+          Navigator.of(context).popUntil((r) => r.isFirst);
+        },
       ),
     );
   }

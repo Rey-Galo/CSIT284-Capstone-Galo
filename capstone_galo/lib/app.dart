@@ -43,7 +43,7 @@ class CanteenApp extends StatelessWidget {
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: ThemeMode.system,
-        home: const StudentHome(),
+        home: StudentHome(key: StudentHome.tabs),
         builder: isDemo
             ? (context, child) => Banner(
                 message: 'DEMO DATA',

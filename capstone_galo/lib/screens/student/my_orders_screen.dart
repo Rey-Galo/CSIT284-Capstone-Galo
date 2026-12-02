@@ -10,6 +10,7 @@ import '../../widgets/motion.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/status_chip.dart';
 import 'order_status_screen.dart';
+import 'student_home.dart';
 
 /// Orders placed with the student ID saved on this device.
 class MyOrdersScreen extends StatefulWidget {
@@ -45,11 +46,17 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('My Orders')),
       body: _orders == null
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.receipt_long_outlined,
               title: 'No orders yet.',
               message:
                   'Place an order and your student ID will be remembered on this phone.',
+              action: FilledButton.tonal(
+                onPressed: () => StudentHome.maybeOf(
+                  context,
+                )?.select(StudentHomeState.menuTab),
+                child: const Text('Browse menu'),
+              ),
             )
           : StreamBuilder<List<CanteenOrder>>(
               stream: _orders,
@@ -132,6 +139,8 @@ class _OrderCard extends StatelessWidget {
                     children: [
                       Text(
                         '${formatPeso(order.total)} • $itemCount item${itemCount == 1 ? '' : 's'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium,
                       ),
                       Text(

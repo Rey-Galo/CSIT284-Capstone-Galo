@@ -123,11 +123,13 @@ class _StaffPinScreenState extends State<StaffPinScreen>
                     textInputAction: TextInputAction.done,
                     textAlign: TextAlign.center,
                     maxLength: 8,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     style: theme.textTheme.headlineSmall?.copyWith(
                       letterSpacing: 8,
                     ),
                     decoration: InputDecoration(
                       labelText: 'PIN',
+                      counterText: '',
                       prefixIcon: const Icon(Icons.lock_outline_rounded),
                       errorText: _error,
                     ),

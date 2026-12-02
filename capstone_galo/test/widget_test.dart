@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+int? selectedTab(WidgetTester tester) =>
+    tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+
 void main() {
   late FakeFirebaseFirestore db;
   late StudentProvider student;
@@ -59,6 +62,12 @@ void main() {
     await tester.tap(find.byTooltip('Add to cart'));
     await tester.pumpAndSettle();
     expect(find.text('1 item selected'), findsOneWidget);
+
+    // The cart bar goes back to the Cart tab, not a second cart screen.
+    await tester.tap(find.text('1 item selected'));
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 2);
+    expect(find.text('Place Order'), findsOneWidget);
   });
 
   testWidgets('navbar switches between Menu, Orders and Cart', (tester) async {
@@ -99,6 +108,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chicken Adobo with Rice'), findsOneWidget);
     expect(find.text('Turon'), findsNothing);
+
+    // Search also matches the category.
+    await tester.enterText(find.byType(SearchBar), 'snacks');
+    await tester.pumpAndSettle();
+    expect(find.text('Turon'), findsOneWidget);
+    expect(find.text('Chicken Adobo with Rice'), findsNothing);
 
     await tester.enterText(find.byType(SearchBar), 'pizza');
     await tester.pumpAndSettle();
@@ -142,6 +157,11 @@ void main() {
 
     expect(find.text('Ready'), findsOneWidget);
     expect(find.textContaining('ready for pickup'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Back to menu'), 200);
+    await tester.tap(find.text('Back to menu'));
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 0);
   });
 
   testWidgets('"Not you?" forgets the saved student', (tester) async {
@@ -172,14 +192,17 @@ void main() {
     expect(find.text('Juan Dela Cruz'), findsNothing);
   });
 
-  Future<void> fillCartAndPlace(WidgetTester tester) async {
+  Future<void> fillCartAndPlace(
+    WidgetTester tester, {
+    String id = '2021-00123',
+  }) async {
     await tester.tap(find.byTooltip('Add to cart'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1 item selected'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Student ID'),
-      '2021-00123',
+      id,
     );
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Juan');
     await tester.tap(find.text('Place Order'));
@@ -240,5 +263,14 @@ void main() {
     expect(find.text('The menu changed'), findsOneWidget);
     expect(find.textContaining('is now ₱80.00'), findsOneWidget);
     expect((await db.collection('orders').get()).docs, isEmpty);
+  });
+
+  testWidgets('student IDs are saved in uppercase', (tester) async {
+    await tester.pumpWidget(CanteenApp(firestore: db, student: student));
+    await tester.pumpAndSettle();
+    await fillCartAndPlace(tester, id: 'abc-1');
+    expect(student.studentId, 'ABC-1');
+    final order = (await db.collection('orders').get()).docs.single;
+    expect(order['studentId'], 'ABC-1');
   });
 }

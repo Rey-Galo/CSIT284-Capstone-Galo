@@ -14,13 +14,18 @@ class CartProvider extends ChangeNotifier {
 
   int qtyOf(String itemId) => _items[itemId]?.qty ?? 0;
 
+  /// Most of one dish per order; more is almost surely a mis-tap.
+  static const maxQty = 99;
+
   void add(FoodItem item) {
     if (!item.available) return;
     final existing = _items[item.id];
     if (existing == null) {
       _items[item.id] = CartItem(item: item);
-    } else {
+    } else if (existing.qty < maxQty) {
       existing.qty++;
+    } else {
+      return;
     }
     notifyListeners();
   }

@@ -302,6 +302,8 @@ class _StaffOrderCardState extends State<_StaffOrderCard> {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 '${order.studentName} • ${order.studentId}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall,
               ),
               const Divider(height: AppSpacing.xl),
@@ -310,6 +312,8 @@ class _StaffOrderCardState extends State<_StaffOrderCard> {
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Text(
                     '${line.qty}× ${line.name}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyLarge,
                   ),
                 ),

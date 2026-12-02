@@ -23,6 +23,7 @@ class _MenuManageScreenState extends State<MenuManageScreen> {
   late final MenuService _service = context.read<MenuService>();
   late Stream<List<FoodItem>> _menu = _service.watchMenu();
   bool _seeding = false;
+  bool _addingPhotos = false;
 
   void _openForm([FoodItem? item]) => Navigator.of(
     context,
@@ -40,9 +41,16 @@ class _MenuManageScreenState extends State<MenuManageScreen> {
   }
 
   Future<void> _seed() async {
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _seeding = true);
     try {
       await _service.seedSampleMenu();
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text("Couldn't load the sample menu. Please try again."),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _seeding = false);
     }
@@ -50,6 +58,7 @@ class _MenuManageScreenState extends State<MenuManageScreen> {
 
   Future<void> _addPhotos() async {
     final messenger = ScaffoldMessenger.of(context);
+    setState(() => _addingPhotos = true);
     try {
       final count = await _service.addSamplePhotos();
       messenger.showSnackBar(
@@ -65,6 +74,8 @@ class _MenuManageScreenState extends State<MenuManageScreen> {
       messenger.showSnackBar(
         const SnackBar(content: Text("Couldn't add photos. Please try again.")),
       );
+    } finally {
+      if (mounted) setState(() => _addingPhotos = false);
     }
   }
 
@@ -79,7 +90,7 @@ class _MenuManageScreenState extends State<MenuManageScreen> {
           IconButton(
             tooltip: 'Add sample photos',
             icon: const Icon(Icons.add_photo_alternate_outlined),
-            onPressed: _addPhotos,
+            onPressed: _addingPhotos ? null : _addPhotos,
           ),
           const ExitStaffButton(),
         ],

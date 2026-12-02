@@ -90,8 +90,9 @@ class QtyStepper extends StatelessWidget {
           filled: false,
           size: size,
         ),
-        SizedBox(
-          width: 18,
+        ConstrainedBox(
+          // Fits "99" without the buttons jumping.
+          constraints: const BoxConstraints(minWidth: 24),
           child: AnimatedSwitcher(
             duration: motionDuration(context, AppDurations.fast),
             transitionBuilder: (child, anim) => FadeTransition(

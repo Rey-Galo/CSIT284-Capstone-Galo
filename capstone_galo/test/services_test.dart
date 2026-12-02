@@ -328,6 +328,15 @@ void main() {
     expect(matchCategory('Desserts', known), 'Desserts');
   });
 
+  test('validateImageUrl allows blank or web links only', () {
+    for (final ok in ['', '  ', 'https://x.com/a.jpg', 'http://x.com/a']) {
+      expect(validateImageUrl(ok), isNull, reason: ok);
+    }
+    for (final bad in ['x.com/a.jpg', 'ftp://x.com/a', 'https://', 'adobo']) {
+      expect(validateImageUrl(bad), isNotNull, reason: bad);
+    }
+  });
+
   test('formatAgo', () {
     final now = DateTime(2026, 1, 1, 12);
     String ago(int minutes) =>
