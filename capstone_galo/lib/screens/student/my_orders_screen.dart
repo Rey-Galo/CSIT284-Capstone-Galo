@@ -107,7 +107,7 @@ class _OrderCard extends StatelessWidget {
       child: Card(
         margin: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: AppSpacing.xs + 2,
+          vertical: AppSpacing.xsPlus,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

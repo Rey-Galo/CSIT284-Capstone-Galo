@@ -148,7 +148,7 @@ class _SkeletonListState extends State<SkeletonList>
                 height: widget.height,
                 margin: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.xs + 2,
+                  vertical: AppSpacing.xsPlus,
                 ),
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(

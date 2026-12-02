@@ -4,7 +4,11 @@ import '../models/canteen_order.dart';
 import 'tokens.dart';
 
 const _fontFamily = 'PlusJakartaSans';
-const _seed = Color(0xFFF7941D); // orange
+const _seed = Color(0xFFF7941D); // brand orange, used for accents
+
+// Darker orange for filled buttons and orange text: 4.6:1 on white (WCAG AA),
+// where the brand orange only reaches 2.3:1.
+const _primary = Color(0xFFB85C00);
 
 /// Foreground/background colors for each order status, light and dark.
 @immutable
@@ -68,7 +72,7 @@ abstract final class AppTheme {
       seedColor: _seed,
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
     ).copyWith(
-      primary: _seed,
+      primary: _primary,
       onPrimary: Colors.white,
       surface: const Color(0xFFF6F6F6),
       surfaceContainerLowest: Colors.white,
@@ -78,14 +82,19 @@ abstract final class AppTheme {
     StatusColors.light,
   );
 
-  static ThemeData dark() => _build(
-    ColorScheme.fromSeed(
+  static ThemeData dark() {
+    final colors = ColorScheme.fromSeed(
       seedColor: _seed,
       brightness: Brightness.dark,
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-    ),
-    StatusColors.dark,
-  );
+    );
+    // Screens use surfaceContainerLowest for cards on the page ("white" in
+    // light mode); in dark mode that must be lighter than the page, not darker.
+    return _build(
+      colors.copyWith(surfaceContainerLowest: colors.surfaceContainerHigh),
+      StatusColors.dark,
+    );
+  }
 
   static ThemeData _build(ColorScheme colors, StatusColors status) {
     final base = ThemeData(
@@ -108,7 +117,10 @@ abstract final class AppTheme {
         fontWeight: FontWeight.w700,
       ),
       titleMedium: base.textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
+      ),
+      titleSmall: base.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w700,
       ),
       labelLarge: base.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w700,

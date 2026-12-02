@@ -56,7 +56,7 @@ void main() {
     await tester.tap(find.text('Chicken Adobo with Rice'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Details Menu'), findsOneWidget);
+    expect(find.text('Dish details'), findsOneWidget);
     expect(find.text('Chicken Adobo with Rice'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Add to cart'));
@@ -90,7 +90,7 @@ void main() {
 
     await tester.tap(find.text('Cart'));
     await tester.pumpAndSettle();
-    expect(find.text('Payout'), findsOneWidget);
+    expect(find.text('Checkout'), findsOneWidget);
     expect(find.text('Place Order'), findsOneWidget);
   });
 
@@ -133,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('1 item selected'));
     await tester.pumpAndSettle();
-    expect(find.text('Payout'), findsOneWidget);
+    expect(find.text('Checkout'), findsOneWidget);
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Student ID'),

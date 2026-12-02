@@ -123,6 +123,34 @@ class PriceText extends StatelessWidget {
   }
 }
 
+/// Small red "Sold out" label, the same on the menu and in staff screens.
+class SoldOutPill extends StatelessWidget {
+  const SoldOutPill({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.smPlus,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: colors.errorContainer,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        'Sold out',
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: colors.onErrorContainer,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
 /// Add button, − qty + stepper or "Sold out" pill for one menu item.
 class ItemQtyControl extends StatelessWidget {
   const ItemQtyControl({super.key, required this.item, this.size = 26});
@@ -135,8 +163,6 @@ class ItemQtyControl extends StatelessWidget {
     // Only this item's quantity: other cards don't rebuild on every cart change.
     final qty = context.select<CartProvider, int>((c) => c.qtyOf(item.id));
     final cart = context.read<CartProvider>();
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
 
     void add() {
       HapticFeedback.lightImpact();
@@ -145,24 +171,7 @@ class ItemQtyControl extends StatelessWidget {
 
     final Widget child;
     if (!item.available) {
-      child = Container(
-        key: const ValueKey('soldout'),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm + 2,
-          vertical: AppSpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: colors.errorContainer,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-        child: Text(
-          'Sold out',
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: colors.onErrorContainer,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      );
+      child = const SoldOutPill(key: ValueKey('soldout'));
     } else if (qty > 0) {
       child = QtyStepper(
         key: const ValueKey('stepper'),
@@ -218,7 +227,7 @@ class MenuItemCard extends StatelessWidget {
         child: Material(
           color: colors.surfaceContainerLowest,
           borderRadius: AppRadius.mdAll,
-          shadowColor: Colors.black.withValues(alpha: .25),
+          shadowColor: colors.shadow.withValues(alpha: .25),
           elevation: 1,
           child: InkWell(
             onTap: onTap,
@@ -255,7 +264,6 @@ class MenuItemCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
                         color: item.available ? colors.onSurface : muted,
                       ),
                     ),

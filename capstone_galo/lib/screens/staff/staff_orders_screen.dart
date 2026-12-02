@@ -245,7 +245,7 @@ class _StaffOrderCardState extends State<_StaffOrderCard> {
       child: Card(
         margin: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: AppSpacing.xs + 2,
+          vertical: AppSpacing.xsPlus,
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),

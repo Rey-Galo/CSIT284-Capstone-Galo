@@ -139,7 +139,7 @@ class _StaffPinScreenState extends State<StaffPinScreen>
                 const SizedBox(height: AppSpacing.md),
                 FilledButton(
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56),
+                    minimumSize: const Size.fromHeight(52),
                   ),
                   onPressed: _checking ? null : _submit,
                   child: AnimatedSwitcher(

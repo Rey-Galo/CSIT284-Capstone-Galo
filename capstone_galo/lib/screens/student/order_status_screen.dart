@@ -125,7 +125,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
             );
           }
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg + 4),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
               FadeSlideIn(child: _Ticket(order: order)),
               const SizedBox(height: AppSpacing.lg),
@@ -155,7 +155,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                               ),
                             ),
                             title: Text(
-                              '${line.qty}× ${line.name}',
+                              line.name,
                               style: theme.textTheme.bodyLarge,
                             ),
                             trailing: Text(formatPeso(line.subtotal)),
@@ -243,10 +243,7 @@ class _Ticket extends StatelessWidget {
           ),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.6, end: 1),
-            duration: motionDuration(
-              context,
-              const Duration(milliseconds: 450),
-            ),
+            duration: motionDuration(context, AppDurations.slower),
             curve: AppCurves.pop,
             builder: (_, s, child) => Transform.scale(scale: s, child: child),
             child: Hero(
@@ -297,7 +294,7 @@ class _Tracker extends StatelessWidget {
       OrderStatus.ready || OrderStatus.pickedUp => 2,
       OrderStatus.cancelled => 0,
     };
-    final d = motionDuration(context, const Duration(milliseconds: 500));
+    final d = motionDuration(context, AppDurations.slower);
 
     return Column(
       children: [
@@ -371,7 +368,7 @@ class _StatusBannerState extends State<_StatusBanner>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulse = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 420),
+    duration: AppDurations.slower,
   );
 
   @override

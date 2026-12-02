@@ -9,13 +9,12 @@ import '../../state/student_provider.dart';
 import '../../theme/tokens.dart';
 import '../../utils/format.dart';
 import '../../widgets/menu_item_card.dart';
-import '../../widgets/motion.dart';
 import '../../widgets/qty_stepper.dart';
 import '../../widgets/state_views.dart';
 import 'order_status_screen.dart';
 import 'student_home.dart';
 
-/// "Payout": pickup info, who is ordering, the ordered dishes, the summary and
+/// Checkout: pickup info, who is ordering, the ordered dishes, the summary and
 /// the Place Order button.
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -171,7 +170,7 @@ class _CartScreenState extends State<CartScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Payout'), centerTitle: true),
+        appBar: AppBar(title: const Text('Checkout')),
         body: AnimatedSwitcher(
           duration: motionDuration(context, AppDurations.medium),
           child: cart.isEmpty
@@ -320,14 +319,6 @@ class _CartScreenState extends State<CartScreen> {
                               Text('Order Summary', style: heading),
                               const SizedBox(height: AppSpacing.md),
                               _SummaryRow(
-                                label: 'Item total',
-                                value: AnimatedPeso(
-                                  cart.total,
-                                  style: theme.textTheme.bodyMedium,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              _SummaryRow(
                                 label: 'Payment',
                                 value: Text(
                                   'Cash on pickup',
@@ -389,7 +380,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 }
 
-/// White block on the grey page, one per Payout section.
+/// White block on the grey page, one per Checkout section.
 class _Section extends StatelessWidget {
   const _Section({
     required this.child,
@@ -466,9 +457,7 @@ class _CartLine extends StatelessWidget {
                   line.item.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: theme.textTheme.titleSmall,
                 ),
                 Text(
                   line.item.category,

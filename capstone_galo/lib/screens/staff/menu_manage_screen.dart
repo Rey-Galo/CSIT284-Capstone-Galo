@@ -82,7 +82,6 @@ class _MenuManageScreenState extends State<MenuManageScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Manage Menu'),
@@ -134,7 +133,7 @@ class _MenuManageScreenState extends State<MenuManageScreen> {
                 child: Card(
                   margin: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.xs,
+                    vertical: AppSpacing.xsPlus,
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
@@ -154,15 +153,28 @@ class _MenuManageScreenState extends State<MenuManageScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium,
                     ),
-                    subtitle: Text(
-                      '${item.category} • ${formatPeso(item.price)}${item.available ? '' : ' • SOLD OUT'}',
-                      style: TextStyle(
-                        color: item.available ? null : colors.error,
-                      ),
+                    subtitle: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            '${item.category} • ${formatPeso(item.price)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (!item.available) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          const SoldOutPill(),
+                        ],
+                      ],
                     ),
-                    trailing: Switch(
-                      value: item.available,
-                      onChanged: (v) => _toggle(item, v),
+                    // Says which dish the switch is for, not just "on/off".
+                    trailing: Semantics(
+                      label: 'Available: ${item.name}',
+                      child: Switch(
+                        value: item.available,
+                        onChanged: (v) => _toggle(item, v),
+                      ),
                     ),
                     onTap: () => _openForm(item),
                   ),

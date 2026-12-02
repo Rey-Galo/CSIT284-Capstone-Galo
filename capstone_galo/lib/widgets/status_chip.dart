@@ -26,7 +26,7 @@ class StatusChip extends StatelessWidget {
       curve: AppCurves.enter,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs + 2,
+        vertical: AppSpacing.xsPlus,
       ),
       decoration: BoxDecoration(
         color: bg,
@@ -39,7 +39,7 @@ class StatusChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(statusIcon(status), size: 16, color: fg),
-            const SizedBox(width: AppSpacing.xs + 2),
+            const SizedBox(width: AppSpacing.xsPlus),
             Text(
               status.label,
               style: Theme.of(

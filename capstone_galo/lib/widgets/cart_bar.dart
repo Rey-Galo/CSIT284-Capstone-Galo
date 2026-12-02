@@ -78,7 +78,6 @@ class CartBar extends StatelessWidget {
                                       style: theme.textTheme.titleSmall
                                           ?.copyWith(
                                             color: colors.onInverseSurface,
-                                            fontWeight: FontWeight.w700,
                                           ),
                                     ),
                                     const SizedBox(height: 2),
@@ -101,7 +100,7 @@ class CartBar extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.md,
-                                  vertical: AppSpacing.sm + 2,
+                                  vertical: AppSpacing.smPlus,
                                 ),
                                 decoration: BoxDecoration(
                                   color: colors.primary,

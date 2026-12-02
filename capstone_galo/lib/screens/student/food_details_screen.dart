@@ -19,7 +19,7 @@ class FoodDetailsScreen extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Details Menu'), centerTitle: true),
+      appBar: AppBar(title: const Text('Dish details')),
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         children: [
@@ -81,12 +81,7 @@ class FoodDetailsScreen extends StatelessWidget {
                     const SizedBox(height: AppSpacing.lg),
                     Divider(color: colors.outlineVariant),
                     const SizedBox(height: AppSpacing.md),
-                    Text(
-                      'Description',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text('Description', style: theme.textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       item.description!,

@@ -430,7 +430,7 @@ class _Header extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.storefront_rounded, size: 18, color: onHeader),
-                      const SizedBox(width: AppSpacing.xs + 2),
+                      const SizedBox(width: AppSpacing.xsPlus),
                       Text(
                         'School Canteen',
                         style: theme.textTheme.labelLarge?.copyWith(
@@ -547,7 +547,7 @@ class _MenuDrawer extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                padding: const EdgeInsets.all(AppSpacing.smPlus),
                 decoration: BoxDecoration(
                   borderRadius: AppRadius.mdAll,
                   color: colors.primary,
