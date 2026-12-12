@@ -41,8 +41,6 @@ class CanteenApp extends StatelessWidget {
         title: 'Canteen Pre-Order',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.system,
         home: StudentHome(key: StudentHome.tabs),
         builder: isDemo
             ? (context, child) => Banner(

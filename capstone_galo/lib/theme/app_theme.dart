@@ -4,11 +4,11 @@ import '../models/canteen_order.dart';
 import 'tokens.dart';
 
 const _fontFamily = 'PlusJakartaSans';
-const _seed = Color(0xFFF7941D); // brand orange, used for accents
+const _seed = Color(0xFFFF6B2C); // brand tangerine, used for accents
 
-// Darker orange for filled buttons and orange text: 4.6:1 on white (WCAG AA),
-// where the brand orange only reaches 2.3:1.
-const _primary = Color(0xFFB85C00);
+// Deeper red-orange for filled buttons and orange text: 5.2:1 on white
+// (WCAG AA), where the brand tangerine is too light for text.
+const _primary = Color(0xFFC2410C);
 
 /// Foreground/background colors for each order status, light and dark.
 @immutable
@@ -30,13 +30,6 @@ class StatusColors extends ThemeExtension<StatusColors> {
     ready: (Color(0xFF1E6B2F), Color(0xFFD5F2D8)),
     pickedUp: (Color(0xFF4A5560), Color(0xFFE6EBEF)),
     cancelled: (Color(0xFFA1261B), Color(0xFFFDE1DD)),
-  );
-
-  static const dark = StatusColors(
-    pending: (Color(0xFFFFCB80), Color(0xFF4A2E05)),
-    ready: (Color(0xFF9BE3A5), Color(0xFF123D1C)),
-    pickedUp: (Color(0xFFC3CDD6), Color(0xFF2B3338)),
-    cancelled: (Color(0xFFFFB3A8), Color(0xFF5A1610)),
   );
 
   (Color fg, Color bg) of(OrderStatus s) => switch (s) {
@@ -76,25 +69,11 @@ abstract final class AppTheme {
       onPrimary: Colors.white,
       surface: const Color(0xFFF6F6F6),
       surfaceContainerLowest: Colors.white,
-      surfaceContainerLow: const Color(0xFFFFF7EE),
-      surfaceContainer: const Color(0xFFFFF1E0),
+      surfaceContainerLow: const Color(0xFFFFF5F0),
+      surfaceContainer: const Color(0xFFFFEDE4),
     ),
     StatusColors.light,
   );
-
-  static ThemeData dark() {
-    final colors = ColorScheme.fromSeed(
-      seedColor: _seed,
-      brightness: Brightness.dark,
-      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-    );
-    // Screens use surfaceContainerLowest for cards on the page ("white" in
-    // light mode); in dark mode that must be lighter than the page, not darker.
-    return _build(
-      colors.copyWith(surfaceContainerLowest: colors.surfaceContainerHigh),
-      StatusColors.dark,
-    );
-  }
 
   static ThemeData _build(ColorScheme colors, StatusColors status) {
     final base = ThemeData(
