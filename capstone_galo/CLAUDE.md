@@ -8,7 +8,7 @@ Capstone project X5: **Canteen Pre-Order App**. It's a Flutter app for Android o
 - **Core features:** menu list, add to cart, place order, order status (Pending/Ready).
 - **Deliberately cut:** cash-on-pickup only, a single canteen, and **no user accounts** (students type a student ID).
 
-Don't add auth, online payment, or multi-canteen support unless asked. See `README.md` for features and Firebase setup.
+Don't add auth, online payment, or multi-canteen support unless asked. See the root `../README.md` for features, design and Firebase setup.
 
 ## Commands
 
